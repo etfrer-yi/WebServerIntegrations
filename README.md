@@ -11,12 +11,12 @@ Browser
 
 ## Key concepts
 
-| | WSGI | ASGI |
-|---|---|---|
-| Spec | PEP 3333 | ASGI spec |
-| Callable | `app(environ, start_response)` | `async app(scope, receive, send)` |
-| I/O model | Synchronous | Asynchronous |
-| Server | gunicorn (pre-fork, like Unicorn) | uvicorn (asyncio event loop) |
+|           | WSGI                              | ASGI                                |
+| --------- | --------------------------------- | ----------------------------------- |
+| Spec      | PEP 3333                          | ASGI spec                           |
+| Callable  | `app(environ, start_response)`  | `async app(scope, receive, send)` |
+| I/O model | Synchronous                       | Asynchronous                        |
+| Server    | gunicorn (pre-fork, like Unicorn) | uvicorn (asyncio event loop)        |
 
 ## Setup
 
@@ -29,18 +29,21 @@ pip install -r requirements.txt
 ## Run
 
 **Terminal 1 — WSGI (gunicorn)**
+
 ```bash
 source venv/bin/activate
 gunicorn wsgi_app:app --workers 2 --bind 127.0.0.1:8000
 ```
 
 **Terminal 2 — ASGI (uvicorn)**
+
 ```bash
 source venv/bin/activate
 uvicorn asgi_app:app --workers 2 --host 127.0.0.1 --port 8001
 ```
 
 **Terminal 3 — Nginx**
+
 ```bash
 nginx -c $(pwd)/nginx.conf          # start
 nginx -c $(pwd)/nginx.conf -s reload  # reload config
@@ -53,6 +56,8 @@ nginx -c $(pwd)/nginx.conf -s stop    # stop
 curl http://localhost:8080/wsgi/hello   # → [WSGI] GET /hello
 curl http://localhost:8080/asgi/hello   # → [ASGI] GET /hello
 ```
+
+With the above setup in 3 terminals, it is interesting to test that Nginx, open on port 8080, forwards (reverse-proxies) the request to the WSGI and ASGI servers, on ports 8000 and 8001 respectively.
 
 ## How it works
 
